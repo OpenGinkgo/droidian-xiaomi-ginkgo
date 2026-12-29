@@ -1,0 +1,7 @@
+adaptation-xiaomi-ginkgo (2026.12.29) unstable; urgency=medium
+
+  * Initial Droidian adaptation for the Xiaomi Redmi Note 8 (ginkgo).
+  * Own vndservicemanager in the Android system overlay (no SELinux needed).
+  * Phosh notch description converted from the LineageOS overlay.
+
+ -- OpenGinkgo <openginkgo@users.noreply.github.com>  Tue, 29 Dec 2026 21:00:00 -0300

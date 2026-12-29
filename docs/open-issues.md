@@ -1,0 +1,15 @@
+# Open issues
+
+| Item | Status |
+| --- | --- |
+| First boot of the image | Not tried |
+| Droidian initramfs with our `datapart=` / LVM command line | **[hypothesis]**, see [boot-image.md](boot-image.md) |
+| CI steps `bootimage` and `image` | Never run, see [build-pipeline.md](build-pipeline.md) |
+| `vndservicemanager` in the Droidian container overlay | Path assumed, see [vndservicemanager.md](vndservicemanager.md) |
+| Notch file accepted by Phosh | Untested, see [notch.md](notch.md) |
+| udev rules | Taken from the miatoll adaptation; not compared with ginkgo's device nodes |
+| `ofono` / modem | `ofono-binder-plugin` is pulled in; nothing configured for this modem |
+| Camera, audio, Bluetooth | Open on the Ubuntu Touch port as well: camera crash, no "primary output" mix port, `bluebinder` loop (gbinder API level suspected) |
+| Suspend | Disabled by `10_disable-suspend.gschema.override` for now (no suspend entry in the power HAL on the Ubuntu Touch port) |
+| `willow` (Redmi Note 8T) | Not covered: other panel, other notch |
+| Single source for `vndservicemanager` | Copied from the Ubuntu Touch repository |

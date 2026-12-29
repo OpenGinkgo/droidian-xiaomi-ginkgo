@@ -1,0 +1,40 @@
+Source: adaptation-xiaomi-ginkgo
+Maintainer: OpenGinkgo <openginkgo@users.noreply.github.com>
+Section: metapackages
+Priority: optional
+Build-Depends: debhelper-compat (= 13),
+               gcc
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Vcs-Browser: https://github.com/OpenGinkgo/droidian-xiaomi-ginkgo
+Vcs-Git: https://github.com/OpenGinkgo/droidian-xiaomi-ginkgo.git
+
+Package: adaptation-xiaomi-ginkgo
+Architecture: arm64
+Depends: ${misc:Depends},
+         linux-bootimage-xiaomi-ginkgo,
+         adaptation-hybris-api30-phone,
+         adaptation-ginkgo-configs,
+         adaptation-ginkgo-android,
+         ofono-binder-plugin,
+         ofono-configs-binder-common,
+         phosh-osk-stub,
+         mobile-settings
+Description: Xiaomi Redmi Note 8 (ginkgo) - Droidian adaptation metapackage
+ Device adaptation for the Xiaomi Redmi Note 8 and Redmi Note 8T (ginkgo, willow),
+ Android 11 vendor (MIUI 12.5). The vendor partition is not modified.
+
+Package: adaptation-ginkgo-configs
+Architecture: all
+Depends: ${misc:Depends}
+Description: Xiaomi Redmi Note 8 (ginkgo) - device configuration
+ udev rules, Phosh and phoc settings, the display notch description and the
+ GSettings overrides for the Redmi Note 8.
+
+Package: adaptation-ginkgo-android
+Architecture: arm64
+Depends: ${misc:Depends}
+Description: Xiaomi Redmi Note 8 (ginkgo) - Android container overlay
+ Files overlaid on the Android system image: a small vndservicemanager that
+ does not need SELinux, and the init script that makes Android use it instead
+ of the vendor one. This is what allows the kernel to run AppArmor only.

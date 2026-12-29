@@ -1,0 +1,4 @@
+etc/* /etc
+usr/lib/droidian /usr/lib
+usr/share /usr
+var/* /var

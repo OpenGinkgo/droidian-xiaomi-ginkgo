@@ -1,0 +1,14 @@
+/out/
+/work/
+*.deb
+*.buildinfo
+*.changes
+*.substvars
+/debian/.debhelper/
+/debian/*.debhelper.log
+/debian/files
+/debian/adaptation-ginkgo-android/
+/debian/adaptation-ginkgo-configs/
+/debian/adaptation-xiaomi-ginkgo/
+/tools/vndservicemanager/vndservicemanager
+/tools/vndservicemanager/test_svcmgr

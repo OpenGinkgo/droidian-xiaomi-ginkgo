@@ -1,0 +1,18 @@
+# Product definitions for Droidian's rootfs builder (generate_device_recipe.py).
+# The workflow copies this file next to the script in a checkout of droidian-images/droidian.
+# Our own packages come from the internal repository (apt/), built earlier in the same run.
+
+.xiaomi_ginkgo_packages:
+  packages: &xiaomi_ginkgo_packages
+    - adaptation-xiaomi-ginkgo
+    - adaptation-ginkgo-configs
+
+xiaomi_ginkgo:
+  type: image
+  arch: arm64
+  edition: phosh
+  variant: phone
+  apilevel: 30
+  use_internal_repository: true
+
+  packages: *xiaomi_ginkgo_packages

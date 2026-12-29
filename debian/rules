@@ -1,0 +1,37 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/architecture.mk
+
+# Build natively on arm64, cross-compile elsewhere.
+ifeq ($(DEB_BUILD_ARCH),$(DEB_HOST_ARCH))
+CROSS :=
+else
+CROSS := aarch64-linux-gnu-
+endif
+
+VNDSM := tools/vndservicemanager
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(MAKE) -C $(VNDSM) clean vndservicemanager CROSS=$(CROSS)
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+ifeq ($(DEB_BUILD_ARCH),$(DEB_HOST_ARCH))
+	$(MAKE) -C $(VNDSM) test
+endif
+endif
+
+override_dh_auto_install:
+	install -D -m 0755 $(VNDSM)/vndservicemanager \
+		debian/adaptation-ginkgo-android/usr/lib/droid-system-overlay/bin/vndservicemanager
+
+# The binary is static and already stripped.
+override_dh_strip:
+override_dh_shlibdeps:
+override_dh_dwz:
+
+override_dh_auto_clean:
+	$(MAKE) -C $(VNDSM) clean

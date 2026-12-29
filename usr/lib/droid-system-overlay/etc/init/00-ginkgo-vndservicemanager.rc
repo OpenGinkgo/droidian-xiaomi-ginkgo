@@ -1,0 +1,11 @@
+# Our own vndservicemanager (tools/vndservicemanager), shipped in /usr/lib/droid-system-overlay/bin.
+# /system/etc/init is parsed before /vendor/etc/init and Android init ignores a second definition of
+# a service without "override", so this one wins and the vendor's rc (and its libselinux
+# dependency) is never used. The vendor partition is not modified.
+# Why: docs/vndservicemanager.md
+service vndservicemanager /system/bin/vndservicemanager /dev/vndbinder
+    class core
+    user system
+    group system readproc
+    writepid /dev/cpuset/system-background/tasks
+    shutdown critical

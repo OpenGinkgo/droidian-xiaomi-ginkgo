@@ -1,0 +1,178 @@
+name: droidian-xiaomi-ginkgo
+
+# 1. package:   build the adaptation .deb files and run the vndservicemanager host tests
+# 2. bootimage: boot.img + linux-bootimage .deb from a kernel release and Droidian's initramfs
+# 3. image:     Droidian rootfs (debos) with our packages from an internal apt repository
+#
+# Steps 2 and 3 talk to Droidian's package archive and container image; they have not been
+# run yet (see docs/build-pipeline.md). Check the first failure there.
+
+on:
+  push:
+    branches: [main, dev]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      kernel_tag:
+        description: "Kernel release tag of OpenGinkgo/halium-kernel-xiaomi-ginkgo"
+        required: false
+        default: "continuous"
+      droidian_snapshot:
+        description: "Droidian archive snapshot used to fetch the initramfs (see docs/build-pipeline.md)"
+        required: false
+        default: "next"
+
+env:
+  KERNEL_TAG: ${{ inputs.kernel_tag || 'continuous' }}
+  DROIDIAN_SNAPSHOT: ${{ inputs.droidian_snapshot || 'next' }}
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the version is a date (CalVer)
+        run: |
+          v=$(dpkg-parsechangelog -S Version)
+          echo "version: $v"
+          echo "$v" | grep -Eq '^20[0-9]{2}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$' \
+            || { echo "debian/changelog version must look like YYYY.MM.DD or YYYY.MM.DD.N"; exit 1; }
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debhelper devscripts build-essential
+
+      - name: Build packages (runs the vndservicemanager tests)
+        run: dpkg-buildpackage -us -uc -b
+
+      - name: Collect
+        run: |
+          mkdir -p out
+          mv ../*.deb out/
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adaptation-debs
+          path: out/*.deb
+
+  bootimage:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3 git curl dpkg-dev
+
+      - name: Get the kernel release
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC1091
+          source bootimage/kernel-info.conf
+          mkdir -p work/kernel
+          base="https://github.com/${KERNEL_OWNER_REPO}/releases/download/${KERNEL_TAG}"
+          for f in Image.gz trinket.dtb dtbo.img SHA256SUMS build-info.txt; do
+            curl --fail --location --retry 3 -o "work/kernel/$f" "$base/$f"
+          done
+          cat work/kernel/build-info.txt
+
+      - name: Get the Droidian bootstrap key and the packaging snippets
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/droidian-releng/rootfs-templates work/rootfs-templates
+          git clone --depth 1 https://github.com/droidian-releng/linux-packaging-snippets work/snippets
+          git clone --depth 1 -b lineage-20.0 https://github.com/LineageOS/android_system_tools_mkbootimg work/mkbootimg
+
+      - name: Fetch Droidian's Halium initramfs
+        run: |
+          set -euo pipefail
+          mkdir -p work/initramfs
+          docker run --rm -v "$PWD/work:/work" debian:trixie bash -euxc '
+            apt-get update
+            apt-get install -y ca-certificates
+            install -D /work/rootfs-templates/apt/etc/apt/trusted.gpg.d/droidian-bootstrap.gpg \
+              /usr/share/keyrings/droidian-bootstrap.gpg
+            echo "deb [signed-by=/usr/share/keyrings/droidian-bootstrap.gpg] http://releases.droidian.org/snapshots/'"$DROIDIAN_SNAPSHOT"' rolling main" \
+              > /etc/apt/sources.list.d/droidian.list
+            apt-get update
+            cd /work/initramfs
+            apt-get download linux-initramfs-halium-generic
+            dpkg-deb -x linux-initramfs-halium-generic_*.deb /work/initramfs/root
+          '
+          find work/initramfs/root -name 'initrd.img-halium-generic' -print
+
+      - name: Build boot.img and the linux-bootimage packages
+        run: |
+          set -euo pipefail
+          version=$(dpkg-parsechangelog -S Version)
+          initramfs=$(find work/initramfs/root -name 'initrd.img-halium-generic' | head -n 1)
+          MKBOOTIMG="$PWD/work/mkbootimg/mkbootimg.py" bootimage/build.sh \
+            work/kernel "$initramfs" work/snippets out "$version"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bootimage
+          path: |
+            out/boot.img
+            out/dtbo.img
+            out/*.deb
+
+  image:
+    needs: [package, bootimage]
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: adaptation-debs
+          path: debs
+      - uses: actions/download-artifact@v4
+        with:
+          name: bootimage
+          path: debs
+
+      - name: Check out Droidian's image builder
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --recurse-submodules --shallow-submodules \
+            https://github.com/droidian-images/droidian builder
+          cp images/community_devices.yml builder/community_devices.yml
+          # With community_devices.yml present, generate_device_recipe.py ignores devices.yml.
+
+      - name: Create the internal apt repository
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev
+          mkdir -p builder/apt
+          find debs -name '*.deb' -exec cp {} builder/apt/ \;
+          (cd builder/apt && dpkg-scanpackages --multiversion . /dev/null > Packages && gzip -k -f Packages)
+          ls -l builder/apt
+
+      - name: Build the image
+        run: |
+          set -euo pipefail
+          docker pull quay.io/droidian/rootfs-builder:next-arm64
+          mkdir -p /tmp/buildd-results
+          cid=$(docker run --detach --privileged --cgroupns=host \
+            -v /tmp/buildd-results:/buildd/out -v /dev:/host-dev -v /sys/fs/cgroup:/sys/fs/cgroup \
+            -v "$PWD/builder":/buildd/sources --security-opt seccomp:unconfined \
+            quay.io/droidian/rootfs-builder:next-arm64 sleep infinity)
+          docker exec "$cid" /bin/sh -c 'cd /buildd/sources; \
+            ./generate_device_recipe.py xiaomi_ginkgo arm64 phosh phone 30 && \
+            debos --disable-fakemachine generated/droidian.yaml'
+          sudo cp builder/out/*.zip /tmp/buildd-results/ 2>/dev/null || true
+          ls -lh /tmp/buildd-results builder/out 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: droidian-image-ginkgo
+          path: |
+            /tmp/buildd-results/*
+            builder/out/*
