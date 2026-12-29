@@ -85,7 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 https://github.com/droidian-releng/rootfs-templates work/rootfs-templates
-          git clone --depth 1 https://github.com/droidian-releng/linux-packaging-snippets work/snippets
+          git clone --depth 1 https://github.com/droidian/linux-packaging-snippets work/snippets
           git clone --depth 1 -b lineage-20.0 https://github.com/LineageOS/android_system_tools_mkbootimg work/mkbootimg
 
       - name: Fetch Droidian's Halium initramfs

@@ -5,7 +5,7 @@
 # Usage: bootimage/build.sh KERNEL_DIR INITRAMFS SNIPPETS_DIR OUT_DIR VERSION
 #   KERNEL_DIR    Image.gz, trinket.dtb, dtbo.img and SHA256SUMS of one kernel release
 #   INITRAMFS     initrd.img-halium-generic (from the linux-initramfs-halium-generic package)
-#   SNIPPETS_DIR  a checkout of droidian-releng/linux-packaging-snippets (flash-bootimage templates)
+#   SNIPPETS_DIR  a checkout of droidian/linux-packaging-snippets (flash-bootimage templates)
 #   OUT_DIR       where boot.img, dtbo.img and the .deb files go
 #   VERSION       package version, CalVer such as 2026.12.29
 # Environment: MKBOOTIMG (path to mkbootimg.py)
