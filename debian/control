@@ -1,11 +1,12 @@
 Source: adaptation-xiaomi-ginkgo
-Maintainer: OpenGinkgo <openginkgo@users.noreply.github.com>
+Maintainer: OpenGinkgo <openginkgo@proton.me>
 Section: metapackages
 Priority: optional
 Build-Depends: debhelper-compat (= 13),
                gcc
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
+Bugs: https://github.com/OpenGinkgo/BugTracker
 Vcs-Browser: https://github.com/OpenGinkgo/droidian-xiaomi-ginkgo
 Vcs-Git: https://github.com/OpenGinkgo/droidian-xiaomi-ginkgo.git
 

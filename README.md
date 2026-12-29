@@ -74,6 +74,11 @@ The image is a zip with a `flash_all.sh`. **It erases userdata.** Read
 [docs/flashing.md](docs/flashing.md) first, back up your boot and dtbo partitions, and keep a ROM
 you can restore.
 
+## Bugs and contact
+
+Issues are disabled in the repositories on purpose. Report bugs in the
+[OpenGinkgo BugTracker](https://github.com/OpenGinkgo/BugTracker). Contact: openginkgo@proton.me.
+
 ## License
 
 Apache-2.0, see `LICENSE`. Two files taken from Droidian's `adaptation-droidian-miatoll` keep their

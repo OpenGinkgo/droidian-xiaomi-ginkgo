@@ -100,7 +100,7 @@ cat > "$PKG/DEBIAN/control" <<CTL
 Package: linux-bootimage-$REL
 Version: $VERSION
 Architecture: arm64
-Maintainer: OpenGinkgo <openginkgo@users.noreply.github.com>
+Maintainer: OpenGinkgo <openginkgo@proton.me>
 Section: kernel
 Priority: optional
 Installed-Size: $SIZE
@@ -119,7 +119,7 @@ cat > "$ALIAS/DEBIAN/control" <<CTL
 Package: linux-bootimage-$DEVICE_VENDOR-$DEVICE_MODEL
 Version: $VERSION
 Architecture: arm64
-Maintainer: OpenGinkgo <openginkgo@users.noreply.github.com>
+Maintainer: OpenGinkgo <openginkgo@proton.me>
 Section: kernel
 Priority: optional
 Depends: linux-bootimage-$REL (= $VERSION)
