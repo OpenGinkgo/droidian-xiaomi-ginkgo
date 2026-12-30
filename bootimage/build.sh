@@ -66,9 +66,10 @@ echo "== boot.img"
 printf 'SEANDROIDENFORCE' >> "$OUT/boot.img"
 cp "$KERNEL_DIR/dtbo.img" "$OUT/dtbo.img"
 
-# The bootloader cuts the command line at about 511 characters.
-if [ "${#BOOTIMG_CMDLINE}" -gt 500 ]; then
-    echo "command line is ${#BOOTIMG_CMDLINE} characters, too long for this bootloader" >&2
+# The header holds 512 + 1024 characters (mkbootimg splits it); an Ubuntu Touch image with a
+# 600-character line booted on this device. Refuse anything near the limit.
+if [ "${#BOOTIMG_CMDLINE}" -gt 1000 ]; then
+    echo "command line is ${#BOOTIMG_CMDLINE} characters, too long" >&2
     exit 1
 fi
 

@@ -7,6 +7,24 @@
   ([why](https://github.com/OpenGinkgo/halium-kernel-xiaomi-ginkgo/blob/main/docs/dtb-and-dtbo.md)) **[device]**.
 - Droidian's `initrd.img-halium-generic` (package `linux-initramfs-halium-generic`).
 
+## First boot result: panic, `skip_initramfs` **[device]**
+
+The first image went into a bootloop. The pstore log showed:
+
+```
+Kernel command line: ... droidian.lvm.prefer ... root=PARTUUID=a5a1014c-... skip_initramfs rootwait ro init=/init ...
+Freeing initrd memory: 16452K
+Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(259,54)
+```
+
+The bootloader appends `skip_initramfs root=PARTUUID=<system> init=/init` itself. The kernel then
+throws the ramdisk away and tries to use the `system` partition as root. The Ubuntu Touch image
+relied on exactly that (its ext4 rootfs is flashed to `system`). Droidian needs its initramfs, so
+the kernel got a new boot parameter, `ignore_skip_initramfs`
+([patch](https://github.com/OpenGinkgo/halium-kernel-xiaomi-ginkgo/blob/main/docs/patches.md)),
+and the command line here sets it. **The fix is untested**; it needs a kernel release built after the
+patch (the workflow's default `continuous` tag).
+
 ## What was copied from the Ubuntu Touch image (it booted there **[device]**)
 
 Header version 2, page size 4096, kernel/ramdisk/dtb offsets (`0x8000`, `0x02000000`,
@@ -20,10 +38,11 @@ Header version 2, page size 4096, kernel/ramdisk/dtb offsets (`0x8000`, `0x02000
 | `datapart=/dev/disk/by-partlabel/userdata` | `linux-android-google-sargo` passes `datapart=` with a block device; whether the by-partlabel path works in the initramfs is **[hypothesis]** |
 | `droidian.lvm.prefer` | Taken from the sargo command line **[source]** |
 | `apparmor=1 security=apparmor` | Worked on the Ubuntu Touch image; same kernel **[device]** |
+| `ignore_skip_initramfs` | Needs the kernel patch, see above **[hypothesis]** |
 | No `systempart=` | That one is for the Ubuntu Touch image, not for Droidian |
 
-The command line must stay under about 500 characters (the bootloader cuts at about 511); the
-script refuses to build otherwise.
+The script refuses a command line over 1000 characters (the header holds 512 + 1024; an Ubuntu
+Touch image with a longer line than 512 booted **[device]**).
 
 ## If it does not boot
 
