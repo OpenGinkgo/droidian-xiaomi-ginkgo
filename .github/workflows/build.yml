@@ -18,14 +18,14 @@ on:
         description: "Kernel release tag of OpenGinkgo/halium-kernel-xiaomi-ginkgo"
         required: false
         default: "continuous"
-      droidian_snapshot:
-        description: "Droidian archive snapshot used to fetch the initramfs (see docs/build-pipeline.md)"
+      droidian_version:
+        description: "Droidian release (archive snapshot) to build on, e.g. 101.20261023; 'next' is the unstable nightly"
         required: false
-        default: "next"
+        default: "101.20261023"
 
 env:
   KERNEL_TAG: ${{ inputs.kernel_tag || 'continuous' }}
-  DROIDIAN_SNAPSHOT: ${{ inputs.droidian_snapshot || 'next' }}
+  DROIDIAN_VERSION: ${{ inputs.droidian_version || '101.20261023' }}
 
 jobs:
   package:
@@ -97,7 +97,7 @@ jobs:
             apt-get install -y ca-certificates
             install -D /work/rootfs-templates/apt/etc/apt/trusted.gpg.d/droidian-bootstrap.gpg \
               /usr/share/keyrings/droidian-bootstrap.gpg
-            echo "deb [signed-by=/usr/share/keyrings/droidian-bootstrap.gpg] http://releases.droidian.org/snapshots/'"$DROIDIAN_SNAPSHOT"' rolling main" \
+            echo "deb [signed-by=/usr/share/keyrings/droidian-bootstrap.gpg] http://releases.droidian.org/snapshots/'"$DROIDIAN_VERSION"' rolling main" \
               > /etc/apt/sources.list.d/droidian.list
             apt-get update
             cd /work/initramfs
@@ -165,7 +165,7 @@ jobs:
             -v "$PWD/builder":/buildd/sources --security-opt seccomp:unconfined \
             quay.io/droidian/rootfs-builder:next-arm64 sleep infinity)
           docker exec "$cid" /bin/sh -c 'cd /buildd/sources; \
-            ./generate_device_recipe.py xiaomi_ginkgo arm64 phosh phone 30 && \
+            DROIDIAN_VERSION="'"$DROIDIAN_VERSION"'" ./generate_device_recipe.py xiaomi_ginkgo arm64 phosh phone 30 && \
             debos --disable-fakemachine generated/droidian.yaml'
           sudo cp builder/out/*.zip /tmp/buildd-results/ 2>/dev/null || true
           ls -lh /tmp/buildd-results builder/out 2>/dev/null || true

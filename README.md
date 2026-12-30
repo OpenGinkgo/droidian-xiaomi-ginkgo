@@ -12,10 +12,13 @@ builds a flashable image. It sits on top of two other things:
 | Droidian rootfs, `adaptation-hybris-api30-phone`, the Halium initramfs | Droidian's own archive and builder |
 | Everything specific to this phone | this repository |
 
-The Ubuntu Touch port of the same phone lives in
-[ubuntu-touch-xiaomi-ginkgo](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo). It booted to
-Lomiri with AppArmor on the same kernel **[device]**, which is where the kernel and the
-`vndservicemanager` in this repository come from.
+## History
+
+This port **continues** [ubuntu-touch-xiaomi-ginkgo](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo),
+which is archived and discontinued. The Ubuntu Touch port booted to Lomiri with AppArmor on the
+same kernel **[device]**; the kernel, the DTB/dtbo findings, the bootloader notes and the
+`vndservicemanager` in this repository come from that work. The project moved to Droidian
+because Debian and Phosh fit how we work, and to stop depending on Canonical's decisions.
 
 ## Status
 
