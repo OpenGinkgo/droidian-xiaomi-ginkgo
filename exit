@@ -1,0 +1,26 @@
+[1mdiff --git a/README.md b/README.md[m
+[1mindex 82c1f48..adaf407 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -22,16 +22,16 @@[m [mbecause Debian and Phosh fit how we work, and to stop depending on Canonical's d[m
+ [m
+ ## Status[m
+ [m
+[31m-**Nothing in this repository has been booted yet.** The packages build and their tests pass on a PC[m
+[31m-**[offline]**. The CI steps that fetch Droidian's initramfs and run Droidian's image builder have[m
+[31m-not run **[hypothesis]**. Expect to fix the first failures in[m
+[31m-[docs/build-pipeline.md](docs/build-pipeline.md). Every claim in `docs/` carries an evidence tag[m
+[31m-(see [docs/README.md](docs/README.md)).[m
+[32m+[m[32m**The port boots on the maintainer's `ginkgo`** and reaches Phosh. Wi-Fi, SMS, SIM detection, screen[m
+[32m+[m[32mrotation and GPU acceleration work; Bluetooth, camera and audio do not. The full per-component list[m
+[32m+[m[32mis in [CHECKLISTS.md](CHECKLISTS.md). Every claim in `docs/` carries an evidence tag (see[m
+[32m+[m[32m[docs/README.md](docs/README.md)).[m
+ [m
+ ## What is in here[m
+ [m
+ | Path | What |[m
+ | --- | --- |[m
+[32m+[m[32m| `CHECKLISTS.md` | What works, what does not, what is untested (🟢🟡🔴❓) |[m
+ | `debian/` | Source package `adaptation-xiaomi-ginkgo` (three binary packages, version = date, e.g. `2026.12.29`) |[m
+ | `etc/`, `usr/`, `var/` | Files installed by `adaptation-ginkgo-configs` and `adaptation-ginkgo-android`, laid out like the real filesystem (the way Droidian's other adaptations do it) |[m
+ | `usr/lib/droid-system-overlay/` | Overlay for the Android container's `/system`: the init script that starts our `vndservicemanager` |[m
