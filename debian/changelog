@@ -1,3 +1,11 @@
+adaptation-xiaomi-ginkgo (2026.12.31) unstable; urgency=medium
+
+  * Fix the speaker: mount a patched copy of the vendor's audio_policy_configuration.xml
+    (deep_buffer from 24-bit packed to 16-bit PCM) before anyone can log in, so PulseAudio's droid
+    module can open the stream. The vendor partition is not modified.
+
+ -- OpenGinkgo <openginkgo@proton.me>  Thu, 31 Dec 2026 17:30:00 -0300
+
 adaptation-xiaomi-ginkgo (2026.12.30.1) unstable; urgency=medium
 
   * Add the /init -> sbin/init symlink: the bootloader appends init=/init to the kernel command

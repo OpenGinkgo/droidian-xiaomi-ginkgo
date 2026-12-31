@@ -9,7 +9,9 @@
 | Notch file accepted by Phosh | Untested, see [notch.md](notch.md) |
 | udev rules | Taken from the miatoll adaptation; not compared with ginkgo's device nodes |
 | `ofono` / modem | `ofono-binder-plugin` is pulled in; nothing configured for this modem |
-| Camera, audio, Bluetooth | Open on the Ubuntu Touch port as well: camera crash, no "primary output" mix port, `bluebinder` loop (gbinder API level suspected) |
+| Audio | The speaker works with the `deep_buffer` fix **[device]** (see [audio.md](audio.md)). The `primary output` stream, microphone, headphone jack and calls are untested |
+| Bluetooth | `bluebinder` failed because `/dev/vhci` did not exist **[device]**; the kernel now builds the virtual HCI driver, not yet tested |
+| Camera | Not working; not investigated on Droidian yet |
 | Suspend | Disabled by `10_disable-suspend.gschema.override` for now (no suspend entry in the power HAL on the Ubuntu Touch port) |
 | `willow` (Redmi Note 8T) | Not covered: other panel, other notch |
 | Single source for `vndservicemanager` | Copied from the Ubuntu Touch repository |

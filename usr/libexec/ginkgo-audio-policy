@@ -1,0 +1,43 @@
+#!/bin/sh
+# Mount a corrected copy of the vendor's audio policy over the original (the vendor partition itself
+# is never written). PulseAudio's droid module cannot open the "deep_buffer" stream while the
+# vendor declares it as 24-bit packed PCM, so only that profile is changed to 16-bit.
+# See docs/audio.md.
+set -eu
+
+POLICY="${POLICY:-/android/vendor/etc/audio/audio_policy_configuration.xml}"
+PATCHED="${PATCHED:-/run/ginkgo-audio/audio_policy_configuration.xml}"
+MOUNT="${MOUNT:-mount}"
+
+log() { echo "ginkgo-audio-policy: $*"; }
+
+if [ ! -f "$POLICY" ]; then
+    log "$POLICY not found"
+    exit 1
+fi
+
+# Already mounted (service restarted): the file we would read is the patched one.
+if findmnt -rn --mountpoint "$POLICY" >/dev/null 2>&1; then
+    log "already mounted, nothing to do"
+    exit 0
+fi
+
+mkdir -p "$(dirname "$PATCHED")"
+sed '/name="deep_buffer"/,/<\/mixPort>/ s/AUDIO_FORMAT_PCM_24_BIT_PACKED/AUDIO_FORMAT_PCM_16_BIT/' \
+    "$POLICY" > "$PATCHED.tmp"
+
+if ! grep -q '<audioPolicyConfiguration' "$PATCHED.tmp"; then
+    rm -f "$PATCHED.tmp"
+    log "patched file is not an audio policy, leaving the original alone"
+    exit 1
+fi
+
+if cmp -s "$POLICY" "$PATCHED.tmp"; then
+    rm -f "$PATCHED.tmp"
+    log "deep_buffer is already 16-bit, nothing to do"
+    exit 0
+fi
+
+mv "$PATCHED.tmp" "$PATCHED"
+$MOUNT --bind "$PATCHED" "$POLICY"
+log "mounted the patched audio policy over $POLICY"

@@ -17,6 +17,7 @@
 | [build-pipeline.md](build-pipeline.md) | The three CI jobs, what each assumes, what to check when one fails |
 | [boot-image.md](boot-image.md) | The boot image, the command line, what differs from the Ubuntu Touch one |
 | [vndservicemanager.md](vndservicemanager.md) | Why the Android container runs our service manager |
+| [audio.md](audio.md) | Why the speaker was silent, the tests, and the audio policy fix |
 | [notch.md](notch.md) | The notch description and how it was converted |
 | [flashing.md](flashing.md) | Flashing, backups, getting back to MIUI |
 | [open-issues.md](open-issues.md) | What is untested or still to do |

@@ -53,7 +53,7 @@ for causes and next steps. Found something different on your phone? Report it at
 | SIM detection | 🟢 | |
 | SMS | 🟢 | |
 | Voice calls (incoming and outgoing) | ❓ | |
-| In-call audio | 🔴 | Depends on audio, which does not work yet |
+| In-call audio | ❓ | Needs the `primary output` stream, see [docs/audio.md](docs/audio.md) |
 | Dual SIM | ❓ | |
 | USSD | ❓ | |
 
@@ -61,10 +61,10 @@ for causes and next steps. Found something different on your phone? Report it at
 
 | Component | Status | Notes |
 | --- | --- | --- |
-| Speaker | 🔴 | |
-| Headphone jack | ❓ | Depends on audio |
-| Microphone | ❓ | Depends on audio |
-| Earpiece | ❓ | Depends on audio |
+| Speaker | 🟢 | Needs the `deep_buffer` fix, see [docs/audio.md](docs/audio.md) |
+| Headphone jack | ❓ | |
+| Microphone | ❓ | |
+| Earpiece | ❓ | |
 | Audio routing (call, media) | ❓ | |
 
 ## Camera
