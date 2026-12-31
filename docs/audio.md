@@ -55,4 +55,4 @@ a cold boot **[hypothesis]**.
 - `primary output` (24-bit packed in the vendor file) still gets no sink. Calls and low-latency
   playback may need it.
 - Microphone, headphone jack, earpiece and call audio.
-- Bluetooth audio depends on the Bluetooth fix in the kernel, see [open-issues.md](open-issues.md).
+- Bluetooth audio (A2DP) works with a headset **[device]**, after the kernel got the virtual HCI driver, see [open-issues.md](open-issues.md).

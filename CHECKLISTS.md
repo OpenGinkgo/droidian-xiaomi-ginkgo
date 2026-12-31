@@ -40,7 +40,7 @@ for causes and next steps. Found something different on your phone? Report it at
 | Component | Status | Notes |
 | --- | --- | --- |
 | Wi-Fi | 🟢 | |
-| Bluetooth | 🔴 | Not working; cause not investigated yet |
+| Bluetooth | 🟡 | Adapter, scan, pairing, connecting and headset audio work. Switching it off and on froze the whole system once, cause unknown |
 | GPS / GNSS | ❓ | |
 | NFC | ❓ | `nqx` probe warning in the kernel log (non-fatal on Ubuntu Touch) |
 | Mobile data | ❓ | |
@@ -66,6 +66,7 @@ for causes and next steps. Found something different on your phone? Report it at
 | Microphone | ❓ | |
 | Earpiece | ❓ | |
 | Audio routing (call, media) | ❓ | |
+| Bluetooth audio (A2DP) | 🟢 | Music plays through a connected headset |
 
 ## Camera
 
