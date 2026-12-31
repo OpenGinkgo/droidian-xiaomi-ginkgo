@@ -2,7 +2,7 @@
 
 | Item | Status |
 | --- | --- |
-| First boot of the image | Bootloop at about 4 s: `skip_initramfs` from the bootloader dropped the ramdisk **[device]**. Fixed in the kernel with `ignore_skip_initramfs`, not yet re-tested, see [boot-image.md](boot-image.md) |
+| First boot of the image | The kernel panic is fixed **[device]** (see [boot-image.md](boot-image.md)). The initramfs now mounts the root but `run-init` finds no `/init`; fixed with a symlink in the adaptation package, not yet re-tested |
 | Droidian initramfs with our `datapart=` / LVM command line | **[hypothesis]**, see [boot-image.md](boot-image.md) |
 | CI steps `bootimage` and `image` | Never run, see [build-pipeline.md](build-pipeline.md) |
 | `vndservicemanager` in the Droidian container overlay | Path assumed, see [vndservicemanager.md](vndservicemanager.md) |

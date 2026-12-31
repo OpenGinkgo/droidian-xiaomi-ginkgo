@@ -25,6 +25,29 @@ the kernel got a new boot parameter, `ignore_skip_initramfs`
 and the command line here sets it. **The fix is untested**; it needs a kernel release built after the
 patch (the workflow's default `continuous` tag).
 
+## Second result: the initramfs runs, `run-init` finds no `/init` **[device]**
+
+With `ignore_skip_initramfs` the phone no longer loops. The kernel runs Droidian's initramfs, which
+finds the LVM volume group `droidian`, grows the root filesystem to the whole `userdata`, mounts
+`android-rootfs.img` and then fails:
+
+```
+initrd: Found LVM VG droidian
+EXT4-fs (dm-2): resized filesystem to 28056576
+Begin: Running /scripts/init-bottom ...
+run-init: opening console: No such device
+Target filesystem doesn't have requested /init.
+```
+
+The initramfs stays in its rescue shell (USB network `192.168.2.15`, not the `10.15.19.82` of the
+Ubuntu Touch image), which is why the PC sees the phone but there is no interface.
+
+**Cause [device] + [source]:** the bootloader appends `init=/init` after our command line (it is
+in the logged `Kernel command line`) and the initramfs passes that path to `run-init`. A Debian
+root has no `/init`; systemd is at `/sbin/init`. We cannot put our own `init=` earlier: the last one wins.
+
+**Change:** `adaptation-ginkgo-configs` ships the symlink `/init -> sbin/init` (`debian/adaptation-ginkgo-configs.links`). `dh_link` stores it as `/sbin/init`, which resolves inside the new root **[hypothesis]**.
+
 ## What was copied from the Ubuntu Touch image (it booted there **[device]**)
 
 Header version 2, page size 4096, kernel/ramdisk/dtb offsets (`0x8000`, `0x02000000`,
