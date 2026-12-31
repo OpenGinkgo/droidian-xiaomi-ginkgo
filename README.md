@@ -22,8 +22,8 @@ because Debian and Phosh fit how we work, and to stop depending on Canonical's d
 
 ## Status
 
-**The port boots on the maintainer's `ginkgo`** and reaches Phosh. Wi-Fi, SMS, SIM detection, screen
-rotation and GPU acceleration work; Bluetooth, camera and audio do not. The full per-component list
+**The port boots on the maintainer's `ginkgo`** and reaches Phosh. Wi-Fi, SMS, SIM detection, touch,
+screen rotation and GPU acceleration work; brightness is partial; Bluetooth, camera and audio do not. The full per-component list
 is in [CHECKLISTS.md](CHECKLISTS.md). Every claim in `docs/` carries an evidence tag (see
 [docs/README.md](docs/README.md)).
 

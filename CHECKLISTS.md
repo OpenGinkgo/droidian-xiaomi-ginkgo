@@ -20,11 +20,11 @@ for causes and next steps. Found something different on your phone? Report it at
 | --- | --- | --- |
 | Boot (kernel, initramfs, LVM rootfs) | 🟢 | Needs the `ignore_skip_initramfs` kernel patch, the `/init` symlink and the GENI console, see [docs/boot-image.md](docs/boot-image.md) |
 | Phosh (shell) | 🟢 | |
-| Touchscreen | ❓ | Not reported yet |
+| Touchscreen | 🟢 | |
 | Display output | 🟢 | |
 | Screen rotation | 🟢 | |
-| Notch / status bar layout | ❓ | `halium.json` is shipped, not checked on the device, see [docs/notch.md](docs/notch.md) |
-| Brightness control | ❓ | |
+| Notch / status bar layout | 🟢 | See [docs/notch.md](docs/notch.md) |
+| Brightness control | 🟡 | Works, but still buggy |
 | GPU acceleration | 🟢 | |
 | USB networking (rndis / SSH) | ❓ | The rescue shell answered on rndis; the booted system was not checked |
 | USB MTP / file transfer | ❓ | |
@@ -73,7 +73,7 @@ for causes and next steps. Found something different on your phone? Report it at
 | --- | --- | --- |
 | Rear camera(s) | 🔴 | |
 | Front camera | 🔴 | |
-| Flash / torch | ❓ | |
+| Flash / torch | 🔴 | |
 | Video recording | 🔴 | Depends on the camera |
 
 ## Sensors and input
