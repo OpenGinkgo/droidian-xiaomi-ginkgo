@@ -5,7 +5,7 @@
 # Usage: bootimage/build.sh KERNEL_DIR INITRAMFS SNIPPETS_DIR OUT_DIR VERSION
 #   KERNEL_DIR    Image.gz, trinket.dtb, dtbo.img and SHA256SUMS of one kernel release
 #   INITRAMFS     initrd.img-halium-generic (from the linux-initramfs-halium-generic package)
-#   SNIPPETS_DIR  a checkout of droidian-releng/linux-packaging-snippets (flash-bootimage templates)
+#   SNIPPETS_DIR  a checkout of droidian/linux-packaging-snippets (flash-bootimage templates)
 #   OUT_DIR       where boot.img, dtbo.img and the .deb files go
 #   VERSION       package version, CalVer such as 2026.12.29
 # Environment: MKBOOTIMG (path to mkbootimg.py)
@@ -66,9 +66,10 @@ echo "== boot.img"
 printf 'SEANDROIDENFORCE' >> "$OUT/boot.img"
 cp "$KERNEL_DIR/dtbo.img" "$OUT/dtbo.img"
 
-# The bootloader cuts the command line at about 511 characters.
-if [ "${#BOOTIMG_CMDLINE}" -gt 500 ]; then
-    echo "command line is ${#BOOTIMG_CMDLINE} characters, too long for this bootloader" >&2
+# The header holds 512 + 1024 characters (mkbootimg splits it); an Ubuntu Touch image with a
+# 600-character line booted on this device. Refuse anything near the limit.
+if [ "${#BOOTIMG_CMDLINE}" -gt 1000 ]; then
+    echo "command line is ${#BOOTIMG_CMDLINE} characters, too long" >&2
     exit 1
 fi
 
@@ -100,7 +101,7 @@ cat > "$PKG/DEBIAN/control" <<CTL
 Package: linux-bootimage-$REL
 Version: $VERSION
 Architecture: arm64
-Maintainer: OpenGinkgo <openginkgo@users.noreply.github.com>
+Maintainer: OpenGinkgo <openginkgo@proton.me>
 Section: kernel
 Priority: optional
 Installed-Size: $SIZE
@@ -119,7 +120,7 @@ cat > "$ALIAS/DEBIAN/control" <<CTL
 Package: linux-bootimage-$DEVICE_VENDOR-$DEVICE_MODEL
 Version: $VERSION
 Architecture: arm64
-Maintainer: OpenGinkgo <openginkgo@users.noreply.github.com>
+Maintainer: OpenGinkgo <openginkgo@proton.me>
 Section: kernel
 Priority: optional
 Depends: linux-bootimage-$REL (= $VERSION)

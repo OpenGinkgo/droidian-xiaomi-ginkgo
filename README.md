@@ -12,23 +12,26 @@ builds a flashable image. It sits on top of two other things:
 | Droidian rootfs, `adaptation-hybris-api30-phone`, the Halium initramfs | Droidian's own archive and builder |
 | Everything specific to this phone | this repository |
 
-The Ubuntu Touch port of the same phone lives in
-[ubuntu-touch-xiaomi-ginkgo](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo). It booted to
-Lomiri with AppArmor on the same kernel **[device]**, which is where the kernel and the
-`vndservicemanager` in this repository come from.
+## History
+
+This port **continues** [ubuntu-touch-xiaomi-ginkgo](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo),
+which is archived and discontinued. The Ubuntu Touch port booted to Lomiri with AppArmor on the
+same kernel **[device]**; the kernel, the DTB/dtbo findings, the bootloader notes and the
+`vndservicemanager` in this repository come from that work. The project moved to Droidian
+because Debian and Phosh fit how we work, and to stop depending on Canonical's decisions.
 
 ## Status
 
-**Nothing in this repository has been booted yet.** The packages build and their tests pass on a PC
-**[offline]**. The CI steps that fetch Droidian's initramfs and run Droidian's image builder have
-not run **[hypothesis]**. Expect to fix the first failures in
-[docs/build-pipeline.md](docs/build-pipeline.md). Every claim in `docs/` carries an evidence tag
-(see [docs/README.md](docs/README.md)).
+**The port boots on the maintainer's `ginkgo`** and reaches Phosh. Wi-Fi, SMS, SIM detection, touch,
+screen rotation and GPU acceleration work; brightness is partial; Bluetooth, camera and audio do not. The full per-component list
+is in [CHECKLISTS.md](CHECKLISTS.md). Every claim in `docs/` carries an evidence tag (see
+[docs/README.md](docs/README.md)).
 
 ## What is in here
 
 | Path | What |
 | --- | --- |
+| `CHECKLISTS.md` | What works, what does not, what is untested (🟢🟡🔴❓) |
 | `debian/` | Source package `adaptation-xiaomi-ginkgo` (three binary packages, version = date, e.g. `2026.12.29`) |
 | `etc/`, `usr/`, `var/` | Files installed by `adaptation-ginkgo-configs` and `adaptation-ginkgo-android`, laid out like the real filesystem (the way Droidian's other adaptations do it) |
 | `usr/lib/droid-system-overlay/` | Overlay for the Android container's `/system`: the init script that starts our `vndservicemanager` |
@@ -73,6 +76,11 @@ The full image is built by the workflow (**Actions, Run workflow**). More: [docs
 The image is a zip with a `flash_all.sh`. **It erases userdata.** Read
 [docs/flashing.md](docs/flashing.md) first, back up your boot and dtbo partitions, and keep a ROM
 you can restore.
+
+## Bugs and contact
+
+Issues are disabled in the repositories on purpose. Report bugs in the
+[OpenGinkgo BugTracker](https://github.com/OpenGinkgo/BugTracker). Contact: openginkgo@proton.me.
 
 ## License
 

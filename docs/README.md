@@ -23,4 +23,4 @@
 
 The kernel, the DTB/dtbo pair and the bootloader behaviour are documented in the
 [kernel repository](https://github.com/OpenGinkgo/halium-kernel-xiaomi-ginkgo/blob/main/docs/README.md)
-and the [Ubuntu Touch repository](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/README.md).
+and the [Ubuntu Touch repository](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/README.md).

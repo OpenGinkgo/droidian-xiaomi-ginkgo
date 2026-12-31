@@ -10,14 +10,22 @@ own builds.
 | `image` | Puts all packages in a flat apt repository and runs Droidian's builder (`debos`) | Not run **[hypothesis]** |
 
 Manual run inputs: `kernel_tag` (default `continuous`; use a `v*` tag for a reproducible image) and
-`droidian_snapshot` (default `next`).
+`droidian_version` (default `101.20261023`, the Droidian release published on 2026-10-23 **[source]**,
+the archive snapshot of the same name).
+
+**Why not `next`:** the first run on `next` failed in `debos` with `gnome-control-center` needing
+`libaccountsservice0 (>= 23.13.9)` that the snapshot could not provide: the nightly archive was
+inconsistent that day **[device]** (CI log). A release snapshot is a fixed, consistent set, which is also
+what Droidian's own stable images use. If a release is superseded, take the newest tag from
+[droidian-images/droidian releases](https://github.com/droidian-images/droidian/releases): the part after
+`droidian/` is the version.
 
 ## The first things to check when a job fails
 
 `bootimage`, step "Fetch Droidian's Halium initramfs":
-- The archive URL `http://releases.droidian.org/snapshots/<snapshot> rolling main` and the key come
+- The archive URL `http://releases.droidian.org/snapshots/<version> rolling main` and the key come
   from Droidian's `rootfs-templates/recipes/droidian_base.yaml` **[source]**. If `apt-get download
-  linux-initramfs-halium-generic` cannot find the package, try the snapshot `current`.
+  linux-initramfs-halium-generic` cannot find the package, try another release version (see above).
 - The initramfs path inside the package, `usr/lib/<multiarch>/halium-generic-initramfs/initrd.img-halium-generic`,
   comes from `linux-packaging-snippets` **[source]**; the step searches for the file name.
 

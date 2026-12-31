@@ -6,7 +6,7 @@ graphics composer then never registers.
 
 The Ubuntu Touch repository has the full story, the binder wire format we learned from the device
 and the design limits:
-[vndservicemanager-without-selinux.md](https://github.com/OpenGinkgo/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/vndservicemanager-without-selinux.md).
+[vndservicemanager-without-selinux.md](https://github.com/Sysrchive/ubuntu-touch-xiaomi-ginkgo/blob/main/docs/vndservicemanager-without-selinux.md).
 There the program ran as the context manager of `/dev/vndbinder`, the composer registered and Lomiri
 booted with AppArmor enforcing **[device]**.
 
