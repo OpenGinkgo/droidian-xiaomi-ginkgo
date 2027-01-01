@@ -1,3 +1,12 @@
+adaptation-xiaomi-ginkgo (2027.01.01) unstable; urgency=medium
+
+  * Bluetooth: shorten the start timeout of bluebinder (drop-in), because its first start after
+    boot hangs until the timeout and only the restart works.
+  * Give the speaker sink a readable name, "Internal Speaker", through
+    /etc/pulse/arm_droid_card_custom.pa.
+
+ -- OpenGinkgo <openginkgo@proton.me>  Fri, 01 Jan 2027 02:30:00 -0300
+
 adaptation-xiaomi-ginkgo (2026.12.31) unstable; urgency=medium
 
   * Fix the speaker: mount a patched copy of the vendor's audio_policy_configuration.xml

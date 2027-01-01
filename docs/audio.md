@@ -50,6 +50,19 @@ script leaves the original in place.
 Not tested end to end yet: that this service, installed from the package, makes the sink appear after
 a cold boot **[hypothesis]**.
 
+## The name of the sink
+
+The droid module names the sink `sink.deep_buffer` and describes it as "Droid sink deep_buffer"; the
+text is built in the module's `droid-sink.c` **[source]**, so no other Droidian device shows a nicer
+name either. `/etc/pulse/arm_droid_card_custom.pa` takes the place of the default `module-droid-card`
+line in `default.pa.droid` (which includes it when it exists), repeats that line, and renames the sink
+with `update-sink-proplist`, guarded by `.nofail` so a missing sink cannot stop PulseAudio.
+The default line is copied from the Droidian version on the test phone and must be kept in step with it **[hypothesis]**.
+
+The sink also carries the earpiece and headphone ports, so the name is a compromise.
+`pacmd` cannot be used to try it by hand: `default.pa.droid` does not load `module-cli-protocol-unix`
+("The daemon does not respond") **[device]**.
+
 ## Open
 
 - `primary output` (24-bit packed in the vendor file) still gets no sink. Calls and low-latency
