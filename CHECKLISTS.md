@@ -40,7 +40,7 @@ for causes and next steps. Found something different on your phone? Report it at
 | Component | Status | Notes |
 | --- | --- | --- |
 | Wi-Fi | 🟢 | |
-| Bluetooth | 🟡 | Adapter, scan, pairing, connecting and headset audio work. Switching it off and on froze the whole system once, cause unknown |
+| Bluetooth | 🟢 | Adapter, scan, pairing, connecting and headset audio work; switching it off and on did not freeze the system in the latest test. Calls over a headset and its media buttons are untested |
 | GPS / GNSS | ❓ | |
 | NFC | ❓ | `nqx` probe warning in the kernel log (non-fatal on Ubuntu Touch) |
 | Mobile data | ❓ | |
@@ -61,7 +61,7 @@ for causes and next steps. Found something different on your phone? Report it at
 
 | Component | Status | Notes |
 | --- | --- | --- |
-| Speaker | 🟢 | Needs the `deep_buffer` fix, see [docs/audio.md](docs/audio.md) |
+| Speaker | 🟢 | Needs the `deep_buffer` fix and shows up as "Internal Speaker", see [docs/audio.md](docs/audio.md) |
 | Headphone jack | ❓ | |
 | Microphone | ❓ | |
 | Earpiece | ❓ | |
@@ -74,7 +74,7 @@ for causes and next steps. Found something different on your phone? Report it at
 | --- | --- | --- |
 | Rear camera(s) | 🔴 | |
 | Front camera | 🔴 | |
-| Flash / torch | 🔴 | |
+| Flash / torch | 🟡 | Usually does not work. When it does, it is slow to turn on and then very hard to turn off; only a reboot switches it off |
 | Video recording | 🔴 | Depends on the camera |
 
 ## Sensors and input

@@ -1,7 +1,9 @@
 # Bluetooth
 
-Status: adapter, scan, pairing, connecting a headset and music through it work **[device]**. Calls over
-a headset, the headset's media buttons and low-level robustness are open. Evidence tags are explained in
+Status: adapter, scan, pairing, connecting a headset and music through it work **[device]**. Switching
+Bluetooth off and on froze the whole system before package `2027.01.01` was installed **[device]**; in the
+test after installing it, it did not freeze **[device]**. That is one test, so the cause of the earlier freeze
+is still unknown. Calls over a headset and the headset's media buttons are untested. Evidence tags are explained in
 [README.md](README.md).
 
 ## The kernel side
@@ -29,10 +31,19 @@ restart, four off/on cycles in a row worked **[device]**. No `pstore` record exi
 
 `usr/lib/systemd/system/bluebinder.service.d/10-ginkgo.conf` sets `TimeoutStartSec=20` and
 `RestartSec=2`, so the restart that works comes after about 20 seconds instead of more than a minute.
-It does not remove the first failure and it does not prove the freeze is gone.
+It does not remove the first failure. A test made while the package was **not** installed (the speaker-name
+file shipped in the same package was missing on the phone) still froze the system **[device]**. After the
+package was installed, the same test did not freeze it **[device]**. Whether the drop-in is what fixed it
+is a **[hypothesis]**: one run cannot separate it from luck, and the freeze was never reproduced on purpose.
 
 Not done on purpose: a fixed `sleep` before the start. Nothing shows that the failure is a matter of
 seconds, so a sleep would only hide it.
+
+## Telling what froze, if it comes back
+
+Not known: does SSH still answer when it freezes? If the screen is frozen but SSH works, Phosh or the
+compositor hung and `journalctl -b -u phosh` and `dmesg` are readable; if SSH dies too, it is the kernel or
+the hardware. `journalctl -kf` over SSH during the test shows the last lines before a kernel hang.
 
 ## To test
 

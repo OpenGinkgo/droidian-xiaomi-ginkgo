@@ -57,6 +57,7 @@ text is built in the module's `droid-sink.c` **[source]**, so no other Droidian 
 name either. `/etc/pulse/arm_droid_card_custom.pa` takes the place of the default `module-droid-card`
 line in `default.pa.droid` (which includes it when it exists), repeats that line, and renames the sink
 with `update-sink-proplist`, guarded by `.nofail` so a missing sink cannot stop PulseAudio.
+On the test phone, after installing package `2027.01.01` and rebooting, the sink is described as "Internal Speaker" **[device]**.
 The default line is copied from the Droidian version on the test phone and must be kept in step with it **[hypothesis]**.
 
 The sink also carries the earpiece and headphone ports, so the name is a compromise.

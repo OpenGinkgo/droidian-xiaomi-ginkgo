@@ -23,7 +23,7 @@ because Debian and Phosh fit how we work, and to stop depending on Canonical's d
 ## Status
 
 **The port boots on the maintainer's `ginkgo`** and reaches Phosh. Wi-Fi, SMS, SIM detection, touch,
-screen rotation and GPU acceleration work; the speaker plays; brightness is partial; Bluetooth and camera do not. The full
+screen rotation and GPU acceleration work; the speaker plays; Bluetooth works with a headset; brightness and the torch are partial; the camera does not. The full
 per-component list is in [CHECKLISTS.md](CHECKLISTS.md). Every claim in `docs/` carries an evidence tag (see
 [docs/README.md](docs/README.md)).
 
