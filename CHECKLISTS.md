@@ -96,7 +96,7 @@ for causes and next steps. Found something different on your phone? Report it at
 | Internal storage (LVM on `userdata`) | 🟢 | The rootfs lives in the `droidian` volume group |
 | microSD card | ❓ | |
 | Android container (LXC) | ❓ | The system image is mounted; services inside were not checked |
-| Waydroid | 🟡 | Installs, the `anbox-*` binder nodes exist and its container starts. Android boots inside it, then a kernel BUG reboots the whole phone; see [docs/waydroid.md](docs/waydroid.md) |
+| Waydroid | 🟡 | Installs, the container starts and Android boots. The first boot restarted the phone because of a kernel bug in `/proc/last_kmsg`; the fix is in the kernel config and not tested yet, see [docs/waydroid.md](docs/waydroid.md) |
 | `vndservicemanager` | ❓ | Shipped, not checked on Droidian, see [docs/vndservicemanager.md](docs/vndservicemanager.md) |
 | Encryption | ❓ | |
 | Updates via apt | ❓ | |

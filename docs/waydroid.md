@@ -1,8 +1,9 @@
 # Waydroid
 
-Status: the package installs, the binder nodes exist and the Waydroid container starts **[device]**.
-Switching Waydroid on in Settings reboots the whole phone about 50 seconds later **[device]**. The cause
-is unknown. Evidence tags are explained in [README.md](README.md).
+Status: the package installs, the binder nodes exist, the container starts and Android inside it boots
+**[device]**. Switching Waydroid on restarted the whole phone twice, at the first Android boot after the
+data was wiped **[device]**. The cause is found: a use after free in the kernel's `/proc/last_kmsg`, fixed
+in the kernel config, not yet tested on the phone. Evidence tags are explained in [README.md](README.md).
 
 ## What works
 
@@ -37,21 +38,32 @@ after it, not because of it.
 
 ## The kernel BUG
 
-`CONFIG_HARDENED_USERCOPY=y` is set in the kernel **[source]**. Its check `report_usercopy()` in
-`mm/usercopy.c` calls `BUG()` when a `copy_to_user` reads more bytes than the slab object it starts in holds
-**[source]**. Here some code in the kernel copied 98304 bytes (96 KiB) to user space starting inside an
-`anon_vma_chain` object, which is tiny. That is a bug in whichever driver passed a wrong pointer or length;
-the check only stopped it from leaking memory.
+`CONFIG_HARDENED_USERCOPY=y` stops a copy to user space that is larger than the slab object it starts in,
+with `BUG()` **[source]**. With `kernel.panic_on_oops=1` (package `2027.01.02`) the oops became a panic and
+the whole trace was kept **[device]**; the second run shows:
 
-What the log does **not** show: the function, the driver and the process. The stack trace is the next
-lines after `Modules linked in:`, and they did not reach the PC. Nothing ties the BUG to the camera
-provider; the provider failing just before it is a coincidence in time until the trace says otherwise
-**[hypothesis]**.
+```
+usercopy: kernel memory exposure attempt detected from 'kmalloc-128' (196075 bytes)
+kernel BUG at mm/usercopy.c:72!
+Process Thread-34 ... Comm: Thread-34
+report_usercopy <- check_stack_object <- simple_read_from_buffer <- last_kmsg_read <- proc_reg_read <- vfs_read <- SyS_read
+```
 
-Why the phone restarts and pstore was empty is also not shown. A reasonable reading is that the oops left
-the kernel running (`panic_on_oops` is not known to be 1), the stuck task then hung the system and the
-watchdog reset it, which writes no record **[hypothesis]**. The stock Android `init.rc` writes
-`panic_on_oops 1` (the attempt inside the container failed: read-only `/proc/sys`) **[device]**.
+So a process in the Android container read `/proc/last_kmsg`, and the kernel copied 196075 bytes from a
+pointer that now points into a 128-byte slab object. The first run stopped on the same check with
+`'anon_vma_chain' (98304 bytes)`; that it is the same cause is a **[hypothesis]** (the pointer and the
+size differ, as a stale pointer would).
+
+The code (`fs/pstore/inode.c`) stores `console_buffer = record->buf` and frees `record->buf` when the
+record file is removed, without clearing `console_buffer` **[source]**. `systemd-pstore` removes the
+console record after archiving it at boot; the archive is in `/var/lib/systemd/pstore/` **[device]**. That is
+a use after free reachable by any user (the file is world-readable). Android's `system_server` reads
+`/proc/last_kmsg` when it builds its boot drop-box entries, which explains why Waydroid triggers it; that it
+does so only at the first boot of an image is a **[hypothesis]**, it fits the bug not coming back on later
+starts.
+
+The fix is in the kernel repository: `CONFIG_PSTORE_LAST_KMSG` is turned off, see its
+`docs/kernel-config.md`. The pstore files in `/sys/fs/pstore` stay.
 
 ## Things that are not the cause
 
@@ -71,23 +83,18 @@ watchdog reset it, which writes no record **[hypothesis]**. The stock Android `i
 log has no `Restart sequence requested for ...` line and shows a `kernel BUG` instead, so it is not
 what reset this phone **[device]**. The Bluetooth freeze may still be a different matter.
 
-## To find the cause
+## To test the fix
 
-The bug did not come back in later starts of the same phone, so it is intermittent or needs a cold start
-**[device]**. Package `2027.01.02` sets `kernel.panic_on_oops=1` and a persistent journal so that the next
-occurrence leaves a trace, see [crash-traces.md](crash-traces.md). The steps below still apply.
+After installing the kernel that has `CONFIG_PSTORE_LAST_KMSG` off:
 
-1. Check whether a record was archived: `sudo ls -laR /var/lib/systemd/pstore/` (`systemd-pstore` may
-   move the files out of `/sys/fs/pstore` at boot) and `cat /proc/sys/kernel/panic_on_oops`.
-2. Make the oops a panic so that the whole trace lands in pstore:
-   `sudo sysctl -w kernel.panic_on_oops=1`, start Waydroid, and after the reboot read
-   `/sys/fs/pstore/console-ramoops*` or the archive from step 1.
-3. Keep streaming `dmesg -w` to the PC as well; the trace may reach it this time.
-4. The trace gives the function and the process. Then read that driver's code for the 96 KiB copy.
+1. `ls /proc/last_kmsg` must say that the file does not exist.
+2. Wipe Waydroid's data so that Android boots as new: `sudo waydroid container stop`, then
+   `sudo rm -rf /var/lib/waydroid/data` (a fresh directory is created on start), and start Waydroid.
+3. The first boot has to complete. Keep `dmesg -w` streaming to the PC and the charger plugged in.
 
 ## Open
 
-- The driver that copies 96 KiB from a wrong pointer, and the process that asks for it.
+- That the kernel fix is enough (one clean first boot is not proof: the bug was intermittent before).
 - Which graphics path Waydroid picked: `cat /var/lib/waydroid/waydroid.prop` shows `ro.hardware.gralloc`
   and `ro.hardware.egl`.
 - Networking, the images in `/usr/share/waydroid-extra/images`, and apps: untested until the container stays up.

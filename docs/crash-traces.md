@@ -19,7 +19,7 @@ would have been harmless. That is the intended trade while the port is being deb
 
 The kernel has `CONFIG_PSTORE_RAM`, `CONFIG_PSTORE_CONSOLE` and a `ramoops` region **[source]**. After a
 panic the files are in `/sys/fs/pstore/`, or in `/var/lib/systemd/pstore/` if `systemd-pstore` archived
-them at boot (not checked on the phone yet **[hypothesis]**).
+them at boot (confirmed: the records were there, `console-ramoops-0`, `dmesg-ramoops-0/1` and `pmsg-ramoops-0` **[device]**).
 
 ```
 sudo ls -laR /sys/fs/pstore/ /var/lib/systemd/pstore/
@@ -42,6 +42,11 @@ A stream survives a reset only as far as it got out before the reset:
 ```
 ssh droidian@<ip> 'sudo dmesg -w' | tee dmesg.txt
 ```
+
+## A result
+
+The first use of these settings found the Waydroid bug: the panic record and the streamed log held the whole
+stack, see [waydroid.md](waydroid.md).
 
 ## Limits
 
