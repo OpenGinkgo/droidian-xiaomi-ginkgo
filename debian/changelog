@@ -1,3 +1,28 @@
+adaptation-xiaomi-ginkgo (2027.01.02) unstable; urgency=medium
+
+  * Debugging aid: make a kernel oops a panic (kernel.panic_on_oops=1) so that its stack trace is
+    written to pstore, and keep the journal across reboots. A hardened-usercopy BUG was seen once
+    while Waydroid started and its trace was lost.
+
+ -- OpenGinkgo <openginkgo@proton.me>  Sat, 02 Jan 2027 14:30:00 -0300
+
+adaptation-xiaomi-ginkgo (2027.01.01) unstable; urgency=medium
+
+  * Bluetooth: shorten the start timeout of bluebinder (drop-in), because its first start after
+    boot hangs until the timeout and only the restart works.
+  * Give the speaker sink a readable name, "Internal Speaker", through
+    /etc/pulse/arm_droid_card_custom.pa.
+
+ -- OpenGinkgo <openginkgo@proton.me>  Fri, 01 Jan 2027 02:30:00 -0300
+
+adaptation-xiaomi-ginkgo (2026.12.31) unstable; urgency=medium
+
+  * Fix the speaker: mount a patched copy of the vendor's audio_policy_configuration.xml
+    (deep_buffer from 24-bit packed to 16-bit PCM) before anyone can log in, so PulseAudio's droid
+    module can open the stream. The vendor partition is not modified.
+
+ -- OpenGinkgo <openginkgo@proton.me>  Thu, 31 Dec 2026 17:30:00 -0300
+
 adaptation-xiaomi-ginkgo (2026.12.30.1) unstable; urgency=medium
 
   * Add the /init -> sbin/init symlink: the bootloader appends init=/init to the kernel command

@@ -17,6 +17,10 @@
 | [build-pipeline.md](build-pipeline.md) | The three CI jobs, what each assumes, what to check when one fails |
 | [boot-image.md](boot-image.md) | The boot image, the command line, what differs from the Ubuntu Touch one |
 | [vndservicemanager.md](vndservicemanager.md) | Why the Android container runs our service manager |
+| [crash-traces.md](crash-traces.md) | The two settings that keep a crash trace (panic on oops, persistent journal) and where to read it |
+| [waydroid.md](waydroid.md) | The binder nodes, what starts, and the whole-phone reboot that is still open |
+| [bluetooth.md](bluetooth.md) | The `/dev/vhci` fix, the slow first start of `bluebinder`, what is open |
+| [audio.md](audio.md) | Why the speaker was silent, the tests, and the audio policy fix |
 | [notch.md](notch.md) | The notch description and how it was converted |
 | [flashing.md](flashing.md) | Flashing, backups, getting back to MIUI |
 | [open-issues.md](open-issues.md) | What is untested or still to do |

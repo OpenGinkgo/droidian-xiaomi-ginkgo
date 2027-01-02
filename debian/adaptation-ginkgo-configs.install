@@ -1,3 +1,5 @@
 etc/* /etc
 usr/share /usr
 var/* /var
+usr/lib/systemd /usr/lib
+usr/libexec /usr

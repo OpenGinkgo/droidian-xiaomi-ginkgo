@@ -1,0 +1,15 @@
+[Unit]
+Description=Patch the vendor audio policy for PulseAudio (ginkgo)
+Documentation=https://github.com/OpenGinkgo/droidian-xiaomi-ginkgo/blob/main/docs/audio.md
+ConditionPathExists=/android/vendor/etc/audio/audio_policy_configuration.xml
+# PulseAudio runs in the user session, so the file must be in place before anyone can log in.
+Before=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/ginkgo-audio-policy
+ExecStop=-/bin/umount /android/vendor/etc/audio/audio_policy_configuration.xml
+
+[Install]
+WantedBy=multi-user.target

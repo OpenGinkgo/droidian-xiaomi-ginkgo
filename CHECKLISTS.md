@@ -40,7 +40,7 @@ for causes and next steps. Found something different on your phone? Report it at
 | Component | Status | Notes |
 | --- | --- | --- |
 | Wi-Fi | 🟢 | |
-| Bluetooth | 🔴 | Not working; cause not investigated yet |
+| Bluetooth | 🟢 | Adapter, scan, pairing, connecting and headset audio work; switching it off and on did not freeze the system in the latest test. Calls over a headset and its media buttons are untested |
 | GPS / GNSS | ❓ | |
 | NFC | ❓ | `nqx` probe warning in the kernel log (non-fatal on Ubuntu Touch) |
 | Mobile data | ❓ | |
@@ -53,7 +53,7 @@ for causes and next steps. Found something different on your phone? Report it at
 | SIM detection | 🟢 | |
 | SMS | 🟢 | |
 | Voice calls (incoming and outgoing) | ❓ | |
-| In-call audio | 🔴 | Depends on audio, which does not work yet |
+| In-call audio | ❓ | Needs the `primary output` stream, see [docs/audio.md](docs/audio.md) |
 | Dual SIM | ❓ | |
 | USSD | ❓ | |
 
@@ -61,11 +61,12 @@ for causes and next steps. Found something different on your phone? Report it at
 
 | Component | Status | Notes |
 | --- | --- | --- |
-| Speaker | 🔴 | |
-| Headphone jack | ❓ | Depends on audio |
-| Microphone | ❓ | Depends on audio |
-| Earpiece | ❓ | Depends on audio |
+| Speaker | 🟢 | Needs the `deep_buffer` fix and shows up as "Internal Speaker", see [docs/audio.md](docs/audio.md) |
+| Headphone jack | ❓ | |
+| Microphone | ❓ | |
+| Earpiece | ❓ | |
 | Audio routing (call, media) | ❓ | |
+| Bluetooth audio (A2DP) | 🟢 | Music plays through a connected headset |
 
 ## Camera
 
@@ -73,7 +74,7 @@ for causes and next steps. Found something different on your phone? Report it at
 | --- | --- | --- |
 | Rear camera(s) | 🔴 | |
 | Front camera | 🔴 | |
-| Flash / torch | 🔴 | |
+| Flash / torch | 🟡 | Usually does not work. When it does, it is slow to turn on and then very hard to turn off; only a reboot switches it off |
 | Video recording | 🔴 | Depends on the camera |
 
 ## Sensors and input
@@ -95,6 +96,7 @@ for causes and next steps. Found something different on your phone? Report it at
 | Internal storage (LVM on `userdata`) | 🟢 | The rootfs lives in the `droidian` volume group |
 | microSD card | ❓ | |
 | Android container (LXC) | ❓ | The system image is mounted; services inside were not checked |
+| Waydroid | 🟢 | Installs, starts and Android boots, including the first boot after wiping its data. Needs the kernel with `/proc/last_kmsg` off, see [docs/waydroid.md](docs/waydroid.md). Apps, networking and the camera inside it are untested |
 | `vndservicemanager` | ❓ | Shipped, not checked on Droidian, see [docs/vndservicemanager.md](docs/vndservicemanager.md) |
 | Encryption | ❓ | |
 | Updates via apt | ❓ | |

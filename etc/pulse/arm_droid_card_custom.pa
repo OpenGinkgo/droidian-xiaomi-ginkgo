@@ -1,0 +1,7 @@
+# Used instead of the default droid card line of /usr/lib/pulseaudio-config-droid/default.pa.droid.
+# The first line is that default line; the second gives the speaker sink a readable name
+# (the module names it "Droid sink <mix port>"). See docs/audio.md.
+load-module module-droid-card rate=48000 voice_virtual_stream=true
+.nofail
+update-sink-proplist sink.deep_buffer device.description="Internal Speaker"
+.fail

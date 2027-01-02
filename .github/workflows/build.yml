@@ -3,6 +3,8 @@ name: droidian-xiaomi-ginkgo
 # 1. package:   build the adaptation .deb files and run the vndservicemanager host tests
 # 2. bootimage: boot.img + linux-bootimage .deb from a kernel release and Droidian's initramfs
 # 3. image:     Droidian rootfs (debos) with our packages from an internal apt repository
+# 4. release:   attach the results to a GitHub release: a v* tag (or a manual run with release_tag)
+#               gives a versioned release, any other push to main/dev refreshes the rolling "continuous" one
 #
 # Steps 2 and 3 talk to Droidian's package archive and container image; they have not been
 # run yet (see docs/build-pipeline.md). Check the first failure there.
@@ -11,6 +13,7 @@ on:
   push:
     branches: [main, dev]
     tags: ["v*"]
+    paths-ignore: ["docs/**", "**/*.md"]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -22,6 +25,14 @@ on:
         description: "Droidian release (archive snapshot) to build on, e.g. 101.20261023; 'next' is the unstable nightly"
         required: false
         default: "101.20261023"
+      release_tag:
+        description: "Attach the build to the GitHub release with this tag (created as a pre-release if missing), e.g. v0.1.0"
+        required: false
+        default: ""
+
+concurrency:
+  group: droidian-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   KERNEL_TAG: ${{ inputs.kernel_tag || 'continuous' }}
@@ -176,3 +187,106 @@ jobs:
           path: |
             /tmp/buildd-results/*
             builder/out/*
+
+  release:
+    needs: [package, bootimage, image]
+    # Tag pushes and branch pushes (a push to main/dev); manual runs only with release_tag.
+    if: ${{ github.event_name == 'push' || github.event.inputs.release_tag != '' }}
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: write
+    # One release at a time per target, so two pushes cannot delete each other's "continuous".
+    concurrency:
+      group: release-${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || github.event.inputs.release_tag || 'continuous' }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      INPUT_RELEASE_TAG: ${{ github.event.inputs.release_tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: adaptation-debs
+          path: dl/debs
+      - uses: actions/download-artifact@v4
+        with:
+          name: bootimage
+          path: dl/bootimage
+      - uses: actions/download-artifact@v4
+        with:
+          name: droidian-image-ginkgo
+          path: dl/image
+
+      - name: Decide which release this is
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "RELEASE_MODE=tag" >> "$GITHUB_ENV"
+            echo "RELEASE_TAG=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+          elif [ -n "$INPUT_RELEASE_TAG" ]; then
+            echo "RELEASE_MODE=tag" >> "$GITHUB_ENV"
+            echo "RELEASE_TAG=$INPUT_RELEASE_TAG" >> "$GITHUB_ENV"
+          else
+            echo "RELEASE_MODE=continuous" >> "$GITHUB_ENV"
+            echo "RELEASE_TAG=continuous" >> "$GITHUB_ENV"
+          fi
+
+      - name: Collect the release files
+        run: |
+          set -euo pipefail
+          mkdir assets
+          # adaptation packages, the kernel packages, boot.img, dtbo.img and the flashable image zip
+          find dl -type f \( -name '*.deb' -o -name 'boot.img' -o -name 'dtbo.img' -o -name '*.zip' \) \
+            -exec cp -v {} assets/ \;
+          ls assets/*.zip >/dev/null 2>&1 || { echo "no image zip found in the image artifact"; find dl -type f; exit 1; }
+          big=$(find assets -type f -size +2000M)
+          if [ -n "$big" ]; then
+            echo "GitHub release assets are limited to 2 GiB; too big:"; ls -lh $big; exit 1
+          fi
+          (cd assets && sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS .)
+          ls -lh assets
+
+      - name: Write the release notes
+        run: |
+          set -euo pipefail
+          debs_version=$(ls assets/adaptation-xiaomi-ginkgo_*.deb | head -n 1 | sed -E 's/.*_([^_]+)_[^_]+\.deb/\1/')
+          {
+            if [ "$RELEASE_MODE" = continuous ]; then
+              echo "Rolling build of \`$GITHUB_REF_NAME\` at $GITHUB_SHA. It is replaced by every push to main or dev and may be broken: pin a \`v*\` release for something reproducible."
+            else
+              echo "Droidian for the Xiaomi Redmi Note 8 (ginkgo)."
+            fi
+            echo
+            echo "- Adaptation package version: \`$debs_version\`"
+            echo "- Droidian archive snapshot: \`$DROIDIAN_VERSION\`"
+            echo "- Kernel release used: \`$KERNEL_TAG\` of OpenGinkgo/halium-kernel-xiaomi-ginkgo"
+            echo
+            echo "| File | What |"
+            echo "| --- | --- |"
+            echo "| \`*.zip\` | Flashable image: unpack and run \`flash_all.sh\` (flashes boot, dtbo and **userdata**, which erases the phone's data) |"
+            echo "| \`boot.img\`, \`dtbo.img\` | Kernel and dtbo only, for \`fastboot flash\` |"
+            echo "| \`adaptation-*.deb\` | The adaptation packages, for updating a running system |"
+            echo "| \`linux-bootimage-*.deb\` | Kernel packages (\`flash-bootimage\`) |"
+            echo "| \`SHA256SUMS\` | Checksums of everything above |"
+            echo
+            echo "Read [docs/flashing.md](https://github.com/$GH_REPO/blob/main/docs/flashing.md) first and see [CHECKLISTS.md](https://github.com/$GH_REPO/blob/main/CHECKLISTS.md) for what works. Default passcode of the image: 1234."
+          } > notes.md
+          cat notes.md
+
+      - name: Publish
+        run: |
+          set -euo pipefail
+          if [ "$RELEASE_MODE" = continuous ]; then
+            # Rolling pre-release: the newest build of main/dev.
+            gh release delete continuous --cleanup-tag --yes || true
+            gh release create continuous assets/* --prerelease --target "$GITHUB_SHA" \
+              --title "continuous (${GITHUB_SHA::7})" --notes-file notes.md
+          else
+            if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+              gh release create "$RELEASE_TAG" --title "$RELEASE_TAG" --prerelease \
+                --target "$GITHUB_SHA" --notes-file notes.md
+            fi
+            # A release made by hand keeps its title and notes; only the files are (re)attached.
+            gh release upload "$RELEASE_TAG" assets/* --clobber
+          fi
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name'
