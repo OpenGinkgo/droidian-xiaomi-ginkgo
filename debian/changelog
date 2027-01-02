@@ -1,3 +1,11 @@
+adaptation-xiaomi-ginkgo (2027.01.02) unstable; urgency=medium
+
+  * Debugging aid: make a kernel oops a panic (kernel.panic_on_oops=1) so that its stack trace is
+    written to pstore, and keep the journal across reboots. A hardened-usercopy BUG was seen once
+    while Waydroid started and its trace was lost.
+
+ -- OpenGinkgo <openginkgo@proton.me>  Sat, 02 Jan 2027 14:30:00 -0300
+
 adaptation-xiaomi-ginkgo (2027.01.01) unstable; urgency=medium
 
   * Bluetooth: shorten the start timeout of bluebinder (drop-in), because its first start after

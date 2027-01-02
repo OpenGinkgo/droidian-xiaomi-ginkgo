@@ -73,6 +73,10 @@ what reset this phone **[device]**. The Bluetooth freeze may still be a differen
 
 ## To find the cause
 
+The bug did not come back in later starts of the same phone, so it is intermittent or needs a cold start
+**[device]**. Package `2027.01.02` sets `kernel.panic_on_oops=1` and a persistent journal so that the next
+occurrence leaves a trace, see [crash-traces.md](crash-traces.md). The steps below still apply.
+
 1. Check whether a record was archived: `sudo ls -laR /var/lib/systemd/pstore/` (`systemd-pstore` may
    move the files out of `/sys/fs/pstore` at boot) and `cat /proc/sys/kernel/panic_on_oops`.
 2. Make the oops a panic so that the whole trace lands in pstore:
