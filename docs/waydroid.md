@@ -1,9 +1,12 @@
 # Waydroid
 
-Status: the package installs, the binder nodes exist, the container starts and Android inside it boots
-**[device]**. Switching Waydroid on restarted the whole phone twice, at the first Android boot after the
-data was wiped **[device]**. The cause is found: a use after free in the kernel's `/proc/last_kmsg`, fixed
-in the kernel config, not yet tested on the phone. Evidence tags are explained in [README.md](README.md).
+Status: works. The package installs, the binder nodes exist, the container starts and Android inside it
+boots **[device]**. Switching Waydroid on restarted the whole phone twice, at the first Android boot after
+its data was wiped **[device]**; the cause was a use after free in the kernel's `/proc/last_kmsg`, and with
+that file turned off in the kernel config the same procedure (wipe the data, start Waydroid) completes
+**[device]**. That is one clean run of the procedure, and the bug was intermittent before, so a restart in
+later use would reopen this. Apps, networking and the camera inside Waydroid are untested. Evidence tags
+are explained in [README.md](README.md).
 
 ## What works
 
@@ -63,7 +66,8 @@ does so only at the first boot of an image is a **[hypothesis]**, it fits the bu
 starts.
 
 The fix is in the kernel repository: `CONFIG_PSTORE_LAST_KMSG` is turned off, see its
-`docs/kernel-config.md`. The pstore files in `/sys/fs/pstore` stay.
+`docs/kernel-config.md`. The pstore files in `/sys/fs/pstore` stay. After the fix the first Android boot
+with wiped data completed **[device]**.
 
 ## Things that are not the cause
 
@@ -85,7 +89,7 @@ what reset this phone **[device]**. The Bluetooth freeze may still be a differen
 
 ## To test the fix
 
-After installing the kernel that has `CONFIG_PSTORE_LAST_KMSG` off:
+Done once on the phone **[device]**. To repeat it, after installing the kernel that has `CONFIG_PSTORE_LAST_KMSG` off:
 
 1. `ls /proc/last_kmsg` must say that the file does not exist.
 2. Wipe Waydroid's data so that Android boots as new: `sudo waydroid container stop`, then
@@ -94,7 +98,8 @@ After installing the kernel that has `CONFIG_PSTORE_LAST_KMSG` off:
 
 ## Open
 
-- That the kernel fix is enough (one clean first boot is not proof: the bug was intermittent before).
+- More cold starts: the bug was intermittent, so a few more "wipe the data and start" cycles would settle it.
+- Apps (WhatsApp), networking inside Waydroid, audio and the camera.
 - Which graphics path Waydroid picked: `cat /var/lib/waydroid/waydroid.prop` shows `ro.hardware.gralloc`
   and `ro.hardware.egl`.
 - Networking, the images in `/usr/share/waydroid-extra/images`, and apps: untested until the container stays up.
